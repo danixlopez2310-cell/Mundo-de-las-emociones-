@@ -1,0 +1,337 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco de Emociones - Espacio Seguro</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #e0f7fa; color: #004d40; margin: 0; padding: 0; }
+        header { background-color: #b2dfdb; text-align: center; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        main { max-width: 800px; margin: 0 auto; padding: 20px; }
+        footer { text-align: center; padding: 10px; background-color: #b2dfdb; color: #004d40; margin-top: 20px; }
+        
+        #postForm, #searchSection, .post { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        
+        .neon-input, select { 
+            width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #4db6ac; 
+            border-radius: 8px; outline: none; transition: 0.3s; box-sizing: border-box;
+        }
+
+        button { background-color: #4db6ac; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        button:hover { background-color: #26a69a; transform: translateY(-1px); }
+        button:disabled { background-color: #b0bec5; cursor: not-allowed; }
+
+        .post { border-left: 6px solid #4db6ac; animation: fadeIn 0.4s ease; position: relative; }
+        .post-header { font-weight: bold; margin-bottom: 10px; color: #00796b; display: flex; justify-content: space-between; align-items: center; }
+        .emotion-tag { background: #e0f2f1; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; text-transform: capitalize; }
+        
+        /* Botón de borrar */
+        .btn-delete { background-color: #e57373; color: white; padding: 5px 10px; border: none; border-radius: 5px; cursor: pointer; font-size: 0.75em; margin-left: 10px; }
+        .btn-delete:hover { background-color: #d32f2f; }
+
+        .reply-section { display: none; margin-top: 10px; padding: 15px; background: #f1f8e9; border-radius: 8px; }
+        .responses { margin-top: 10px; padding-left: 15px; border-left: 3px solid #b2dfdb; }
+        .response-item { background: #ffffff; padding: 10px; border-radius: 8px; margin-bottom: 5px; font-size: 0.9em; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+
+        .error-msg { color: #d32f2f; font-size: 0.85em; display: none; margin-bottom: 10px; font-weight: bold; background: #ffebee; padding: 8px; border-radius: 5px; }
+
+        #authSection { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; text-align: center; }
+        #authSection.hidden { display: none; }
+        #userInfo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        #userInfo.hidden { display: none; }
+        #postForm.hidden, #searchSection.hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Mundo de las Emociones</h1>
+    <h4>Tu diario emocional compartido y persistente.</h4>
+    <div id="userInfo" class="hidden">
+        <span>Bienvenido, <span id="currentUser"></span></span>
+        <button id="logoutBtn">Cerrar Sesión</button>
+    </div>
+</header>
+
+<main>
+    <section id="authSection">
+        <h2>Inicia Sesión o Regístrate</h2>
+        <div id="authError" class="error-msg"></div>
+        <form id="authForm">
+            <input type="text" class="neon-input" id="username" placeholder="Nombre de usuario" required>
+            <input type="password" class="neon-input" id="password" placeholder="Contraseña" required>
+            <button type="submit" id="loginBtn">Iniciar Sesión</button>
+            <button type="button" id="registerBtn">Registrarse</button>
+        </form>
+    </section>
+
+    <section id="postForm" class="hidden">
+        <h2>¿Cómo te sientes hoy?</h2>
+        <div id="mainError" class="error-msg"></div>
+        <form id="emotionForm">
+            <textarea class="neon-input" id="postTitle" placeholder="Comparte lo que sientes..." required></textarea>
+            
+            <select id="emotionTag" required>
+                <option value="" disabled selected>Selecciona una emoción...</option>
+                <option value="alegría">😊 Alegría</option>
+                <option value="tristeza">😢 Tristeza</option>
+                <option value="ira">😡 Ira</option>
+                <option value="miedo">😨 Miedo</option>
+                <option value="amor">❤️ Amor</option>
+            </select>
+            
+            <label><input type="checkbox" id="anonymous"> Publicar de forma anónima</label>
+            <button type="submit" style="margin-top: 15px; width: 100%;">Publicar Sentimiento</button>
+        </form>
+    </section>
+
+    <section id="searchSection" class="hidden">
+        <h2>Buscar por emoción</h2>
+        <select id="searchEmotion" class="neon-input">
+            <option value="">Todas las emociones</option>
+            <option value="alegría">😊 Alegría</option>
+            <option value="tristeza">😢 Tristeza</option>
+            <option value="ira">😡 Ira</option>
+            <option value="miedo">😨 Miedo</option>
+            <option value="amor">❤️ Amor</option>
+        </select>
+        <button id="searchBtn">Buscar</button>
+    </section>
+
+    <div id="postsContainer"></div>
+</main>
+
+<footer>
+    <p>&copy; 2026 Mundo de las Emociones. Datos guardados localmente.</p>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('emotionForm');
+    const postsContainer = document.getElementById('postsContainer');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchEmotion = document.getElementById('searchEmotion');
+    const mainError = document.getElementById('mainError');
+    const authForm = document.getElementById('authForm');
+    const authSection = document.getElementById('authSection');
+    const userInfo = document.getElementById('userInfo');
+    const currentUserSpan = document.getElementById('currentUser');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const authError = document.getElementById('authError');
+    const postForm = document.getElementById('postForm');
+    const searchSection = document.getElementById('searchSection');
+
+    const forbiddenWords = ["tonto", "estúpido", "idiota", "odio"];
+
+    const getUsers = () => JSON.parse(localStorage.getItem('ecoUsers')) || [];
+    const updateUsers = (users) => localStorage.setItem('ecoUsers', JSON.stringify(users));
+    const getCurrentUser = () => localStorage.getItem('ecoCurrentUser');
+    const setCurrentUser = (user) => localStorage.setItem('ecoCurrentUser', user);
+    const clearCurrentUser = () => localStorage.removeItem('ecoCurrentUser');
+
+    const showAuthSection = () => {
+        authSection.classList.remove('hidden');
+        userInfo.classList.add('hidden');
+        postForm.classList.add('hidden');
+        searchSection.classList.add('hidden');
+    };
+
+    const showUserInfo = (username) => {
+        authSection.classList.add('hidden');
+        userInfo.classList.remove('hidden');
+        postForm.classList.remove('hidden');
+        searchSection.classList.remove('hidden');
+        currentUserSpan.textContent = username;
+        refreshPosts();
+    };
+
+    const checkSession = () => {
+        const user = getCurrentUser();
+        if (user) showUserInfo(user);
+        else showAuthSection();
+    };
+
+    authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const users = getUsers();
+        const user = users.find(u => u.username === username && u.password === password);
+        if (user) {
+            setCurrentUser(username);
+            showUserInfo(username);
+            authError.style.display = 'none';
+            authForm.reset();
+        } else {
+            authError.textContent = 'Usuario o contraseña incorrectos.';
+            authError.style.display = 'block';
+        }
+    });
+
+    document.getElementById('registerBtn').onclick = () => {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        if (!username || !password) {
+            authError.textContent = 'Completa todos los campos.';
+            authError.style.display = 'block';
+            return;
+        }
+        const users = getUsers();
+        if (users.some(u => u.username === username)) {
+            authError.textContent = 'El usuario ya existe.';
+            authError.style.display = 'block';
+            return;
+        }
+        users.push({ username, password });
+        updateUsers(users);
+        setCurrentUser(username);
+        showUserInfo(username);
+        authError.style.display = 'none';
+        authForm.reset();
+    };
+
+    logoutBtn.onclick = () => {
+        clearCurrentUser();
+        showAuthSection();
+        refreshPosts();
+    };
+
+    const getStoredPosts = () => JSON.parse(localStorage.getItem('ecoData')) || [];
+    const updateStorage = (updatedPosts) => localStorage.setItem('ecoData', JSON.stringify(updatedPosts));
+
+    const isValidMessage = (text) => {
+        const cleanText = text.trim().toLowerCase();
+        if (cleanText.length < 5) return { valid: false, msg: "Mínimo 5 letras." };
+        for (let word of forbiddenWords) {
+            if (cleanText.includes(word)) return { valid: false, msg: "Lenguaje no permitido." };
+        }
+        return { valid: true };
+    };
+
+    // Función global para borrar
+    window.deletePost = (id) => {
+        if(confirm("¿Seguro que quieres borrar este comentario?")) {
+            const allPosts = getStoredPosts();
+            const filtered = allPosts.filter(p => p.id !== id);
+            updateStorage(filtered);
+            refreshPosts();
+        }
+    };
+
+    const refreshPosts = () => {
+        postsContainer.innerHTML = '';
+        const saved = getStoredPosts();
+        saved.forEach(p => renderPost(p));
+    };
+
+    const renderPost = (postData) => {
+        const postDiv = document.createElement('div');
+        postDiv.className = 'post';
+        postDiv.dataset.id = postData.id;
+        postDiv.dataset.emotion = postData.emotion;
+        
+        const isLoggedIn = !!getCurrentUser();
+        
+        // El botón aparecerá siempre que haya una sesión iniciada
+        postDiv.innerHTML = `
+            <div class="post-header">
+                <span>👤 ${postData.author}</span>
+                <div style="display:flex; align-items:center;">
+                    <span class="emotion-tag">${postData.emotion}</span>
+                    <button class="btn-delete" onclick="deletePost(${postData.id})">🗑️ Borrar</button>
+                </div>
+            </div>
+            <p>${postData.title}</p>
+            <div class="actions">
+                <button class="likeBtn" ${postData.liked ? 'disabled' : ''}>❤️ Me gusta (${postData.likes})</button>
+                <button class="respondBtn" ${!isLoggedIn ? 'disabled title="Inicia sesión para responder"' : ''}>💬 Responder</button>
+            </div>
+            <div class="reply-section">
+                <input type="text" class="reply-input neon-input" placeholder="Mensaje de apoyo...">
+                <button class="sendReplyBtn">Enviar</button>
+            </div>
+            <div class="responses">
+                ${postData.replies.map(r => `<div class="response-item"><strong>Apoyo:</strong> ${r}</div>`).join('')}
+            </div>
+        `;
+
+        // Lógica de Me Gusta
+        const likeBtn = postDiv.querySelector('.likeBtn');
+        likeBtn.onclick = () => {
+            const allPosts = getStoredPosts();
+            const index = allPosts.findIndex(p => p.id === postData.id);
+            if (index !== -1 && !allPosts[index].liked) {
+                allPosts[index].likes++;
+                allPosts[index].liked = true;
+                updateStorage(allPosts);
+                likeBtn.textContent = `❤️ Me gusta (${allPosts[index].likes})`;
+                likeBtn.disabled = true;
+            }
+        };
+
+        // Lógica de Responder
+        const respondBtn = postDiv.querySelector('.respondBtn');
+        const replySection = postDiv.querySelector('.reply-section');
+        respondBtn.onclick = () => {
+            if (!isLoggedIn) return;
+            replySection.style.display = (replySection.style.display === 'block') ? 'none' : 'block';
+        };
+
+        const sendReplyBtn = postDiv.querySelector('.sendReplyBtn');
+        const replyInput = postDiv.querySelector('.reply-input');
+        const responsesDiv = postDiv.querySelector('.responses');
+
+        sendReplyBtn.onclick = () => {
+            if (!isLoggedIn) return;
+            const check = isValidMessage(replyInput.value);
+            if (check.valid) {
+                const allPosts = getStoredPosts();
+                const index = allPosts.findIndex(p => p.id === postData.id);
+                allPosts[index].replies.push(replyInput.value.trim());
+                updateStorage(allPosts);
+                const respItem = document.createElement('div');
+                respItem.className = 'response-item';
+                respItem.innerHTML = `<strong>Apoyo:</strong> ${replyInput.value.trim()}`;
+                responsesDiv.appendChild(respItem);
+                replyInput.value = '';
+                replySection.style.display = 'none';
+            }
+        };
+
+        postsContainer.prepend(postDiv);
+    };
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('postTitle').value;
+        const emotion = document.getElementById('emotionTag').value;
+        const author = document.getElementById('anonymous').checked ? "Anónimo" : (getCurrentUser() || "Usuario");
+        
+        const check = isValidMessage(title);
+        if (check.valid) {
+            const newPost = { id: Date.now(), title, emotion, author, likes: 0, liked: false, replies: [] };
+            const allPosts = getStoredPosts();
+            allPosts.push(newPost);
+            updateStorage(allPosts);
+            renderPost(newPost);
+            form.reset();
+            mainError.style.display = 'none';
+        } else {
+            mainError.textContent = `⚠️ ${check.msg}`;
+            mainError.style.display = 'block';
+        }
+    });
+
+    searchBtn.onclick = () => {
+        const val = searchEmotion.value;
+        document.querySelectorAll('.post').forEach(p => {
+            p.style.display = (val === '' || p.dataset.emotion === val) ? 'block' : 'none';
+        });
+    };
+
+    checkSession();
+    refreshPosts();
+});
+</script>
+</body>
+</html>
